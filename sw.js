@@ -1,5 +1,5 @@
 // Italiano dal Vivo offline shell. Lesson data and audio live in IndexedDB, not here.
-const V = "idv-shell-v1";
+const V = "idv-shell-v2";
 const FONTS = "idv-fonts";
 const SHELL = ["./", "index.html", "manifest.webmanifest", "icon-192.png", "icon-512.png", "icon-maskable.png"];
 

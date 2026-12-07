@@ -530,13 +530,31 @@ async function importPack(j){
   const cards=Array.isArray(j.bank)&&j.bank.length?await mergeBank(j.bank):0;
   return {lessons:n,cards};
 }
+const audioType=n=>/\.mp3$/i.test(n)?"audio/mpeg":/\.(mp4|m4a|aac)$/i.test(n)?"audio/mp4":/\.(ogg|opus)$/i.test(n)?"audio/ogg":/\.wav$/i.test(n)?"audio/wav":"";
+async function readZip(file){
+  const tailLen=Math.min(file.size,66000);
+  const tail=new DataView(await file.slice(file.size-tailLen).arrayBuffer());
+  let e=-1;for(let i=tailLen-22;i>=0;i--){if(tail.getUint32(i,true)===0x06054b50){e=i;break}}
+  if(e<0)throw new Error("not a zip file");
+  const n=tail.getUint16(e+10,true),cdSize=tail.getUint32(e+12,true),cdOff=tail.getUint32(e+16,true);
+  const cd=new DataView(await file.slice(cdOff,cdOff+cdSize).arrayBuffer());
+  const dec=new TextDecoder();const out=[];let p=0;
+  for(let k=0;k<n&&p+46<=cd.byteLength;k++){
+    if(cd.getUint32(p,true)!==0x02014b50)break;
+    const method=cd.getUint16(p+10,true),csize=cd.getUint32(p+20,true),nl=cd.getUint16(p+28,true),xl=cd.getUint16(p+30,true),cl=cd.getUint16(p+32,true),lo=cd.getUint32(p+42,true);
+    out.push({name:dec.decode(new Uint8Array(cd.buffer,p+46,nl)),method,csize,lo});p+=46+nl+xl+cl;
+  }
+  for(const x of out){const lh=new DataView(await file.slice(x.lo,x.lo+30).arrayBuffer());x.start=x.lo+30+lh.getUint16(26,true)+lh.getUint16(28,true)}
+  return out;
+}
 async function importFiles(fileList){
   const files=[...fileList];if(!files.length||importing)return;
   importing=true;
   const say=t=>{lastImport=t;const s=$("impStatus");if(s)s.textContent=t};
   const jsons=files.filter(f=>/\.json$/i.test(f.name));
   const auds=files.filter(f=>AUDIO_RE.test(f.name)||/^audio\//.test(f.type));
-  const others=files.filter(f=>!jsons.includes(f)&&!auds.includes(f));
+  const zips=files.filter(f=>/\.zip$/i.test(f.name));
+  const others=files.filter(f=>!jsons.includes(f)&&!auds.includes(f)&&!zips.includes(f));
   const msg=[],skipped=others.map(f=>f.name);
   try{
     for(const f of jsons){
@@ -547,15 +565,28 @@ async function importFiles(fileList){
       else skipped.push(f.name+" (not an Italiano dal Vivo file)");
     }
     await loadIndex();
-    let ok=0;
+    let ok=0,total=auds.length;
+    for(const z of zips){
+      say("Opening "+z.name+"…");
+      let ents;try{ents=await readZip(z)}catch(e){skipped.push(z.name+" (couldn't open)");continue}
+      ents=ents.filter(x=>AUDIO_RE.test(x.name));total+=ents.length;
+      for(let i=0;i<ents.length;i++){
+        const x=ents[i];say(`Saving audio from ${z.name}: ${i+1} of ${ents.length}…`);
+        if(x.method!==0){skipped.push(x.name+" (compressed zip)");continue}
+        const n=matchLesson(x.name);
+        if(!n){skipped.push(x.name+" (no lesson number)");continue}
+        try{const blob=new Blob([await z.slice(x.start,x.start+x.csize).arrayBuffer()],{type:audioType(x.name)||"audio/mp4"});await idb.put("audio",blob,n);revokeAudio(n);if(clipLesson===n)clipLesson=0;ok++}
+        catch(e){skipped.push(x.name+(e&&e.name==="QuotaExceededError"?" (phone storage full)":" (couldn't save)"))}
+      }
+    }
     for(let i=0;i<auds.length;i++){
       const f=auds[i];say(`Saving audio ${i+1} of ${auds.length}…`);
       const n=matchLesson(f.name);
       if(!n){skipped.push(f.name+" (no lesson number)");continue}
-      try{const blob=new Blob([await f.arrayBuffer()],{type:f.type||"audio/mpeg"});await idb.put("audio",blob,n);revokeAudio(n);if(clipLesson===n)clipLesson=0;ok++}
+      try{const blob=new Blob([await f.arrayBuffer()],{type:f.type||audioType(f.name)||"audio/mpeg"});await idb.put("audio",blob,n);revokeAudio(n);if(clipLesson===n)clipLesson=0;ok++}
       catch(e){skipped.push(f.name+(e&&e.name==="QuotaExceededError"?" (phone storage full)":" (couldn't save)"))}
     }
-    if(auds.length)msg.push(ok+" audio files");
+    if(total)msg.push(ok+" audio files");
     try{if(navigator.storage&&navigator.storage.persist)await navigator.storage.persist()}catch(e){}
     await loadIndex();await loadBank();
     say("Imported "+(msg.join(" · ")||"nothing")+"."+(skipped.length?" Skipped: "+skipped.join(", ")+".":""));
@@ -594,10 +625,10 @@ async function renderLib(){
   </div>
   <div class="panel"><h2>${n?"Add or update lessons":"Set up"}</h2>
     <ol>
-      <li>In Claude, open the <b>Italiano dal Vivo</b> player and tap <b>⬇ Offline pack</b>. It saves <b>italiano-dal-vivo-pack.json</b> to Downloads.</li>
-      <li>Tap <b>Import files</b> and select the pack and the lesson mp3s (Music › Italiano dal Vivo). You can select them all at once, or import in several rounds.</li>
+      <li>In Claude, open the <b>Italiano dal Vivo</b> player and tap <b>⬇ Offline pack</b>, then <b>⬇ Offline audio</b>. They save <b>italiano-dal-vivo-pack.json</b> and the <b>italiano-dal-vivo-audio-….zip</b> files to Download.</li>
+      <li>Tap <b>Import files</b>, open <b>Downloads</b>, and select the pack and the audio zips together.</li>
     </ol>
-    <p>Audio is matched by the number at the start of each file name, like “12 - Funerale o festa.mp3”. Importing again replaces old copies; your bank is kept.</p>
+    <p>Lesson mp3s (like “12 - Funerale o festa.mp3”) work too: audio is matched by the number at the start of each file name. Importing again replaces old copies; your bank is kept. After importing you can delete the downloaded files.</p>
     <div class="btnrow"><button class="btn" id="impBtn">Import files</button>${dirOK?`<button class="btn alt" id="impDir">Import a folder</button>`:""}</div>
     <div id="impStatus">${esc(lastImport)}</div>
   </div>
