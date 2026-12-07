@@ -1,0 +1,700 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0F1317">
+<title>Italiano dal Vivo</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,600;1,6..72,400&family=Figtree:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --bg:#EDF0F3; --surface:#FFFFFF; --ink:#141C24; --muted:#6A7682; --faint:#B7C0C9;
+  --accent:#A26F00; --accent-soft:#F4E6C4; --turn:#1F6F5C; --turn-soft:#D5ECE5; --line:#D9DFE5;
+  --serif:"Newsreader",Georgia,"Times New Roman",serif; --sans:"Figtree",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; --mono:"JetBrains Mono",ui-monospace,Menlo,monospace;
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){:root{
+  --bg:#0F1317; --surface:#171D23; --ink:#EEEAE1; --muted:#83909C; --faint:#3A444E;
+  --accent:#E3AC2E; --accent-soft:#3A2F14; --turn:#5FC7A8; --turn-soft:#16332B; --line:#242C34; color-scheme:dark}}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:15px;margin:0;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+.app{display:flex;flex-direction:column;height:100%;max-width:760px;margin:0 auto;padding-inline:16px;padding-top:env(safe-area-inset-top,0px)}
+header{padding-block:14px 8px;display:flex;flex-direction:column;gap:10px}
+.brand{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.brand h1{font-family:var(--serif);font-weight:600;font-size:22px;margin:0;letter-spacing:-.01em}
+.brand h1 i{color:var(--accent);font-weight:400}
+.opts{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;font-size:13px;color:var(--muted)}
+.opts label{display:flex;gap:6px;align-items:center;cursor:pointer}
+.lessons{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;scrollbar-width:none}
+.lessons::-webkit-scrollbar{display:none}
+.lessons button{flex:0 0 auto;border:1px solid var(--line);background:var(--surface);color:var(--ink);font:500 13px var(--sans);padding:7px 12px;border-radius:999px;cursor:pointer;display:flex;gap:8px;align-items:baseline}
+.lessons button .n{font-family:var(--mono);font-size:11px;color:var(--muted)}
+.lessons button[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.lessons button[aria-pressed="true"] .n{color:var(--accent)}
+.lessons button.noaudio{opacity:.45}
+.meta{font-size:13px;color:var(--muted);line-height:1.45}
+#scroller{flex:1;overflow-y:auto;position:relative;mask-image:linear-gradient(transparent,#000 8%,#000 88%,transparent);-webkit-mask-image:linear-gradient(transparent,#000 8%,#000 88%,transparent)}
+#lines{padding-block:30vh 45vh;display:flex;flex-direction:column;gap:14px}
+.ln{cursor:pointer;transition:opacity .25s,color .25s;opacity:.38}
+.ln.past{opacity:.55}
+.ln.on{opacity:1}
+.ln.en{font-size:15px;color:var(--muted);line-height:1.4;max-width:60ch}
+.ln.en.on{color:var(--ink)}
+.ln.it{font-family:var(--serif);font-size:clamp(24px,5.4vw,34px);line-height:1.18;letter-spacing:-.005em;font-weight:400;position:relative;padding-right:40px}
+.ln.it .w{transition:color .12s}
+.ln.it.on .w{color:var(--faint)}
+.ln.it.on .w.sung{color:var(--ink)}
+.ln.it.on .w.now{color:var(--accent)}
+.ln.it.veil:not(.on):not(.past){filter:blur(7px)}
+.ln.turn{align-self:flex-start;display:flex;align-items:center;gap:8px;font:500 12px var(--sans);letter-spacing:.06em;text-transform:uppercase;color:var(--turn);background:var(--turn-soft);border-radius:999px;padding:6px 12px;position:relative;overflow:hidden}
+.ln.turn .bar{position:absolute;left:0;top:0;bottom:0;background:var(--turn);opacity:.18;width:0}
+.ln.turn.on{opacity:1}
+.ln.turn.on .dot{animation:pulse 1s infinite}
+.dot{width:7px;height:7px;border-radius:50%;background:currentColor}
+@keyframes pulse{50%{opacity:.25}}
+#live{position:absolute;right:16px;bottom:150px;display:none}
+#live.show{display:block}
+#live button{font:600 12px var(--sans);background:var(--accent);color:#141C24;border:0;border-radius:999px;padding:8px 14px;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.18)}
+.player{padding-block:12px calc(14px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:8px;border-top:1px solid var(--line)}
+.scrub{display:flex;align-items:center;gap:10px;font:12px var(--mono);color:var(--muted);font-variant-numeric:tabular-nums}
+.scrub input{flex:1;accent-color:var(--accent)}
+.ctrls{display:flex;align-items:center;justify-content:center;gap:8px}
+.ctrls button{background:none;border:0;color:var(--ink);cursor:pointer;display:grid;place-items:center;border-radius:50%;width:44px;height:44px}
+.ctrls button svg{width:22px;height:22px;fill:currentColor}
+.ctrls #play{width:58px;height:58px;background:var(--ink);color:var(--bg)}
+.ctrls #play svg{width:26px;height:26px}
+.ctrls #saveLast{font-size:18px;background:var(--accent-soft)}
+.rv{display:inline-block;font:500 10px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--accent);border:1px solid currentColor;border-radius:4px;padding:1px 6px;margin-right:8px;vertical-align:1px}
+.who{display:block;font:600 11px var(--sans);letter-spacing:.08em;text-transform:uppercase;color:var(--accent);margin-bottom:2px}
+.tags,.gram{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;font:500 11px var(--sans)}
+.tags span,.gram span{background:var(--accent-soft);color:var(--ink);border-radius:999px;padding:2px 9px}
+.tags .src{background:none;color:var(--muted);padding-left:2px}
+.gram{margin-top:6px}
+button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.err{color:var(--accent);font-size:13px;margin:0 0 4px}
+.tabs{display:flex;gap:2px;background:var(--line);padding:3px;border-radius:999px}
+.tabs button{border:0;background:none;color:var(--muted);font:600 13px var(--sans);padding:6px 12px;border-radius:999px;cursor:pointer}
+.tabs button[aria-selected="true"]{background:var(--surface);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.tabs .cnt{display:inline-block;min-width:18px;margin-left:6px;padding:0 5px;border-radius:999px;background:var(--accent);color:#141C24;font:600 11px var(--mono)}
+.tabs .cnt:empty{display:none}
+.star{position:absolute;right:0;top:2px;border:0;background:none;cursor:pointer;color:var(--faint);font-size:22px;line-height:1;width:36px;height:36px;border-radius:50%;opacity:.7}
+.star[aria-pressed="true"]{color:var(--accent);opacity:1}
+.lv{font:600 10px var(--mono)!important;letter-spacing:.06em;text-transform:uppercase}
+.lv-easy{background:var(--turn-soft)!important}
+.lv-hard{background:var(--accent)!important;color:#141C24!important}
+#toast{position:fixed;left:50%;bottom:160px;transform:translateX(-50%);background:var(--ink);color:var(--bg);font:500 13px var(--sans);padding:9px 16px;border-radius:999px;max-width:calc(100% - 32px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;opacity:0;pointer-events:none;transition:opacity .2s;z-index:5}
+#toast.show{opacity:1}
+#bank,#lib{flex:1;overflow-y:auto;padding-block:8px 24px}
+.bank-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
+.bank-stats{font-size:13px;color:var(--muted)}
+.seg{display:flex;gap:2px;background:var(--line);padding:3px;border-radius:10px}
+.seg button{border:0;background:none;color:var(--muted);font:500 12px var(--sans);padding:6px 10px;border-radius:8px;cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--surface);color:var(--ink)}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:22px 20px;display:flex;flex-direction:column;gap:14px;min-height:240px}
+.cmeta{font:500 11px var(--mono);color:var(--muted);letter-spacing:.04em;text-transform:uppercase;display:flex;justify-content:space-between;gap:8px}
+.cfront{font-size:19px;line-height:1.4}
+.cit{font-family:var(--serif);font-size:clamp(22px,5vw,30px);line-height:1.2}
+.cen{color:var(--muted);font-size:15px;line-height:1.4}
+.cwho{font:600 11px var(--sans);letter-spacing:.08em;text-transform:uppercase;color:var(--accent)}
+.bigplay{align-self:flex-start;display:flex;align-items:center;gap:8px;border:0;border-radius:999px;background:var(--ink);color:var(--bg);font:600 14px var(--sans);padding:10px 18px;cursor:pointer}
+.bigplay svg{width:18px;height:18px;fill:currentColor}
+.reveal{border:1px solid var(--line);background:var(--bg);color:var(--ink);font:600 14px var(--sans);padding:12px;border-radius:12px;cursor:pointer}
+.rate{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.rate button{border:0;border-radius:12px;padding:10px 4px;cursor:pointer;font:600 14px var(--sans);display:flex;flex-direction:column;align-items:center;gap:2px;background:var(--line);color:var(--ink)}
+.rate button small{font:500 11px var(--mono);color:var(--muted)}
+.rate .again{background:#F3D9D3;color:#5B1A0C}.rate .good{background:var(--turn-soft)}.rate .easy{background:var(--accent-soft)}
+@media (prefers-color-scheme: dark){.rate .again{background:#3E1F18;color:#F2C1B5}}
+.empty{color:var(--muted);font-size:14px;line-height:1.5;padding:24px 4px}
+.blist{list-style:none;padding:0;margin:22px 0 0;display:flex;flex-direction:column;gap:2px}
+.blist h3{font:600 12px var(--sans);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:0 0 6px}
+.bitem{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:start;padding:10px 4px;border-top:1px solid var(--line)}
+.bitem .t{font-family:var(--serif);font-size:17px;line-height:1.3}
+.bitem .e{font-size:12.5px;color:var(--muted);margin-top:2px}
+.bitem .d{font:11px var(--mono);color:var(--muted);margin-top:4px}
+.ib{border:0;background:none;color:var(--ink);cursor:pointer;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-size:16px}
+.ib svg{width:16px;height:16px;fill:currentColor}
+.app.bankmode #scroller,.app.bankmode #live,.app.bankmode .player,.app.bankmode #lessons,.app.bankmode #meta,.app.bankmode .opts{display:none}
+.app.libmode #scroller,.app.libmode #live,.app.libmode .player,.app.libmode #lessons,.app.libmode #meta,.app.libmode .opts{display:none}
+.app:not(.bankmode) #bank{display:none}
+.app:not(.libmode) #lib{display:none}
+#lib{display:flex;flex-direction:column;gap:14px}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:18px;display:flex;flex-direction:column;gap:10px}
+.panel h2{font-family:var(--serif);font-size:19px;margin:0;font-weight:600}
+.panel p,.panel li{margin:0;color:var(--muted);line-height:1.45;font-size:14px}
+.panel b{color:var(--ink)}
+.panel ol{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px}
+.btnrow{display:flex;flex-wrap:wrap;gap:8px}
+.btn{border:0;border-radius:999px;background:var(--ink);color:var(--bg);font:600 14px var(--sans);padding:10px 16px;cursor:pointer}
+.btn.alt{background:var(--line);color:var(--ink)}
+.btn:disabled{opacity:.5}
+.stat{font:13px var(--mono);color:var(--ink);line-height:1.6}
+.ok{color:var(--turn)}
+#impStatus{font-size:13px;color:var(--ink);line-height:1.45;word-break:break-word}
+#gloss{position:fixed;z-index:10;max-width:min(320px,calc(100vw - 16px));background:var(--ink);color:var(--bg);border-radius:12px;padding:10px 12px;font:14px/1.35 var(--sans);box-shadow:0 8px 24px rgba(0,0,0,.22);opacity:0;pointer-events:none;transition:opacity .12s}
+#gloss.show{opacity:1}
+#gloss .g+.g{margin-top:6px;padding-top:6px;border-top:1px solid rgba(127,127,127,.35)}
+#gloss b{font-family:var(--serif);font-size:16px;font-weight:600}
+#gloss .lem{opacity:.7;font-size:12.5px}
+#gloss .ge{opacity:.92}
+.w{cursor:pointer}
+.w.glossed{text-decoration:underline;text-decoration-color:var(--accent);text-decoration-thickness:2px;text-underline-offset:4px}
+.sync{display:flex;align-items:center;gap:4px}
+.sync button{border:1px solid var(--line);background:var(--surface);color:var(--ink);font:600 13px var(--mono);width:26px;height:26px;border-radius:6px;cursor:pointer;line-height:1}
+.sync output{font:12px var(--mono);min-width:44px;text-align:center;color:var(--ink)}
+.intro{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.ptitle{font-family:var(--serif);font-size:20px;color:var(--ink);font-weight:600;margin:0 0 2px}
+details.tx{margin-top:6px}
+details.tx summary{cursor:pointer;color:var(--accent);font-weight:500}
+details.tx ol{margin:8px 0 0;padding-left:20px;max-height:34vh;overflow:auto;display:flex;flex-direction:column;gap:8px}
+details.tx li .i{font-family:var(--serif);font-size:16px;color:var(--ink)}
+details.tx li .e{font-size:13px}
+details.tx li .wh{font:600 10px var(--sans);letter-spacing:.08em;text-transform:uppercase;color:var(--accent);margin-right:6px}
+@media (prefers-reduced-motion:reduce){.ln,.ln.it .w{transition:none}.ln.turn.on .dot{animation:none}}
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div class="brand">
+      <h1>Italiano <i>dal vivo</i></h1>
+      <div class="tabs" role="tablist">
+        <button id="tabL" role="tab" aria-selected="true">Lessons</button>
+        <button id="tabB" role="tab" aria-selected="false">Bank<span class="cnt" id="dueN"></span></button>
+        <button id="tabS" role="tab" aria-selected="false">Library</button>
+      </div>
+    </div>
+    <div class="opts">
+      <label for="veil"><input type="checkbox" id="veil"> Hide Italian until it plays</label>
+      <span class="sync" title="If the words light up before you hear them, press +. If they light up late, press −."><span>Text sync</span><button id="syncM" aria-label="Show text earlier">−</button><output id="syncV">0.0s</output><button id="syncP" aria-label="Show text later">+</button></span>
+    </div>
+    <nav class="lessons" id="lessons" aria-label="Lessons"></nav>
+    <div class="meta" id="meta"></div>
+  </header>
+  <div id="scroller"><div id="lines"></div></div>
+  <div id="live"><button id="liveBtn">Back to current line</button></div>
+  <section id="bank" aria-label="Sentence bank"></section>
+  <section id="lib" aria-label="Library"></section>
+  <div id="toast" role="status" aria-live="polite"></div>
+  <div class="player">
+    <div class="scrub"><span id="cur">0:00</span><input id="seek" type="range" min="0" max="100" step="0.1" value="0" aria-label="Position"><span id="tot">0:00</span></div>
+    <div class="ctrls">
+      <button id="prevIt" aria-label="Replay previous Italian line"><svg viewBox="0 0 24 24"><path d="M6 6h2v12H6zm3.5 6 8.5 6V6z"/></svg></button>
+      <button id="back" aria-label="Back 5 seconds"><svg viewBox="0 0 24 24"><path d="M12 5V1L7 6l5 5V7a6 6 0 1 1-6 6H4a8 8 0 1 0 8-8z"/></svg></button>
+      <button id="play" aria-label="Play"><svg viewBox="0 0 24 24" id="playIcon"><path d="M8 5v14l11-7z"/></svg></button>
+      <button id="fwd" aria-label="Forward 10 seconds"><svg viewBox="0 0 24 24"><path d="M12 5V1l5 5-5 5V7a6 6 0 1 0 6 6h2a8 8 0 1 1-8-8z"/></svg></button>
+      <button id="nextIt" aria-label="Skip to next Italian line"><svg viewBox="0 0 24 24"><path d="M6 18l8.5-6L6 6zm10-12v12h2V6z"/></svg></button>
+      <button id="saveLast" aria-label="Save the sentence you just heard">★</button>
+    </div>
+  </div>
+  <audio id="audio" preload="metadata"></audio>
+  <input type="file" id="pick" multiple hidden>
+  <input type="file" id="pickDir" webkitdirectory multiple hidden>
+</div>
+
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const audio=$("audio"),linesEl=$("lines"),scroller=$("scroller");
+const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+const fmt=s=>{s=Math.max(0,s|0);return (s/60|0)+":"+String(s%60).padStart(2,"0")};
+const esc=x=>String(x??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const docId=sid=>String(sid).replace(/[^A-Za-z0-9_\-.~:@+]/g,"_");
+const DAY=864e5;
+function toast(msg){const t=$("toast");t.textContent=msg;t.classList.add("show");clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove("show"),2400)}
+
+/* ---------- Storage on the phone (IndexedDB) ---------- */
+let dbp=null;
+function openDB(){return dbp||(dbp=new Promise((res,rej)=>{const r=indexedDB.open("idv",1);
+  r.onupgradeneeded=()=>{const d=r.result;d.createObjectStore("kv");d.createObjectStore("audio");d.createObjectStore("bank",{keyPath:"id"})};
+  r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}))}
+async function run(name,mode,fn){const d=await openDB();return new Promise((res,rej)=>{
+  const t=d.transaction(name,mode),s=t.objectStore(name);let out;const r=fn(s);
+  if(r)r.onsuccess=()=>{out=r.result};t.oncomplete=()=>res(out);t.onerror=()=>rej(t.error);t.onabort=()=>rej(t.error||new Error("aborted"))})}
+const idb={
+  get:(n,k)=>run(n,"readonly",s=>s.get(k)),
+  all:n=>run(n,"readonly",s=>s.getAll()),
+  keys:n=>run(n,"readonly",s=>s.getAllKeys()),
+  put:(n,v,k)=>run(n,"readwrite",s=>k===undefined?s.put(v):s.put(v,k)),
+  del:(n,k)=>run(n,"readwrite",s=>s.delete(k)),
+  putMany:(n,pairs)=>run(n,"readwrite",s=>{pairs.forEach(([k,v])=>k===undefined?s.put(v):s.put(v,k));return null})
+};
+
+let INDEX=[],LESSONS=[],HAVE_AUDIO=new Set(),GLOSS=null;
+async function loadIndex(){
+  INDEX=(await idb.get("kv","index"))||[];
+  LESSONS=INDEX.map(x=>({n:x.n,title:x.title}));
+  HAVE_AUDIO=new Set((await idb.keys("audio")).map(Number));
+}
+const lessonCache=new Map();
+async function getLesson(n){
+  if(lessonCache.has(n))return lessonCache.get(n);
+  const j=await idb.get("kv","lesson"+n);
+  if(!j)throw new Error("missing lesson "+n);
+  lessonCache.set(n,j);return j;
+}
+const audioURLs=new Map();
+async function audioURL(n){
+  if(audioURLs.has(n))return audioURLs.get(n);
+  const b=await idb.get("audio",n);if(!b)return null;
+  const u=URL.createObjectURL(b);audioURLs.set(n,u);return u;
+}
+function revokeAudio(n){const u=audioURLs.get(n);if(u){URL.revokeObjectURL(u);audioURLs.delete(n)}}
+
+/* ---------- Lesson player ---------- */
+let data=null,els=[],active=-1,userScrollUntil=0,cur=null;
+function renderNav(){
+  const nav=$("lessons");nav.innerHTML="";
+  LESSONS.forEach(L=>{const b=document.createElement("button");b.id="l"+L.n;b.setAttribute("aria-pressed",!!(cur&&cur.n===L.n));
+    if(!HAVE_AUDIO.has(L.n)){b.classList.add("noaudio");b.title="No audio on this phone yet"}
+    b.innerHTML=`<span class="n">${String(L.n).padStart(2,"0")}</span>${esc(L.title||("Lezione "+L.n))}`;b.onclick=()=>load(L);nav.appendChild(b)});
+  const on=cur&&$("l"+cur.n);if(on)on.scrollIntoView({inline:"center",block:"nearest"});
+}
+async function load(L,autoplay){
+  if(cur&&audio.currentTime)store.set("pos"+cur.n,audio.currentTime);
+  if(!audio.paused)audio.pause();
+  cur=L;store.set("lesson",L.n);renderNav();
+  $("meta").textContent="Loading lesson "+L.n+"…";
+  try{data=await getLesson(L.n)}catch(e){data=null;linesEl.innerHTML="";$("meta").innerHTML='<p class="err">This lesson\'s transcript isn\'t on this phone. Import the offline pack in Library.</p>';return}
+  const g=[...new Set(data.sentences.flatMap(x=>x.grammar||[]))];
+  const sc=data.scene;
+  $("meta").innerHTML=(sc?`<p class="ptitle">${esc(sc.title)}</p><div class="intro">${esc(sc.intro)}</div>`:"")+
+    `<div>${data.sentences.length} lines · ${(data.reviews||[]).length} review prompts from earlier lessons · ${Math.round((data.duration||0)/60)} min · ${esc(data.sentences[0]?.source||"")}</div>`+
+    `<details class="tx"><summary>Transcript &amp; grammar</summary>`+(g.length?`<div class="gram">${g.map(x=>`<span>${esc(x)}</span>`).join("")}</div>`:"")+
+    (sc?`<ol>${sc.lines.map(l=>`<li><span class="wh">${esc(l.who)}</span><span class="i">${esc(l.it)}</span><div class="e">${esc(l.en)}</div></li>`).join("")}</ol>`:"")+`</details>`;
+  buildLines();
+  $("cur").textContent="0:00";$("tot").textContent="0:00";$("seek").value=0;
+  const url=await audioURL(L.n);
+  if(cur!==L)return;
+  if(!url){audio.removeAttribute("src");audio.load();$("meta").insertAdjacentHTML("afterbegin",'<p class="err">No audio for this lesson on this phone yet. Import its mp3 in Library.</p>');return}
+  audio.src=url;
+  const p=parseFloat(store.get("pos"+L.n)||"0");
+  audio.addEventListener("loadedmetadata",()=>{
+    if(p>0&&p<audio.duration-5)audio.currentTime=p;
+    $("tot").textContent=fmt(audio.duration);$("seek").max=audio.duration;tick(true);
+    if(data&&data.duration&&Math.abs(audio.duration-data.duration)>3)
+      $("meta").insertAdjacentHTML("afterbegin",`<p class="err">This audio is ${fmt(audio.duration)} long but the transcript expects ${fmt(data.duration)}. It may be the wrong file: re-import lesson ${L.n} in Library.</p>`);
+  },{once:true});
+  setMedia(L);
+  if(autoplay)audio.play().catch(()=>{});
+}
+function buildLines(){
+  linesEl.innerHTML="";els=[];active=-1;const seenTags=new Set();
+  data.events.forEach(ev=>{
+    const d=document.createElement("div");d.className="ln "+ev.type;
+    if(ev.type==="it"){
+      d.innerHTML=(ev.who||ev.review?`<span class="who">${ev.review?`<span class="rv">Review · lesson ${esc(ev.review)}</span>`:""}${esc(ev.who||"")}</span>`:"")+ev.words.map(w=>`<span class="w">${esc(w.w)}</span>`).join(" ");
+      if($("veil").checked)d.classList.add("veil");
+      const S=(data.sentences||[]).find(x=>x.id===ev.sid&&x.it===ev.text);
+      if(S&&!seenTags.has(ev.sid)){seenTags.add(ev.sid);const t=document.createElement("div");t.className="tags";
+        t.innerHTML=(S.level?`<span class="lv lv-${esc(S.level)}">${esc(S.level)}</span>`:"")+(S.grammar||[]).map(x=>`<span>${esc(x)}</span>`).join("")+`<span class="src">${esc(S.source)}</span>`;d.appendChild(t)}
+      if(ev.sid){const b=document.createElement("button");b.className="star";b.dataset.sid=ev.sid;b.textContent="★";b.setAttribute("aria-label","Save this sentence to your bank");b.setAttribute("aria-pressed",bank.has(docId(ev.sid)));b.onclick=e=>{e.stopPropagation();toggleSave(ev.sid)};d.appendChild(b)}
+    }else if(ev.type==="en"){d.textContent=ev.text;if(ev.review){const c=document.createElement("span");c.className="rv";c.textContent="Review · lesson "+ev.review;d.prepend(c)}}
+    else{d.innerHTML=`<span class="bar"></span><span class="dot"></span>${ev.kind==="answer"?"Your turn · say it in Italian":"Your turn · repeat"}`}
+    d.onclick=()=>{if(!audio.src)return;audio.currentTime=Math.max(0,ev.t0+OFF+0.01);if(audio.paused)audio.play().catch(()=>{})};
+    linesEl.appendChild(d);els.push(d);
+  });
+}
+function findIdx(t){const E=data.events;let lo=0,hi=E.length-1,r=-1;
+  while(lo<=hi){const m=(lo+hi)>>1;if(E[m].t0<=t){r=m;lo=m+1}else hi=m-1}return r}
+let OFF=parseFloat(store.get("syncOff")||"0")||0;
+function showOff(){$("syncV").textContent=(OFF>0?"+":"")+OFF.toFixed(1)+"s"}
+let seeking=false;
+function tick(force){
+  if(!data)return;const at=audio.currentTime,t=at-OFF;
+  $("cur").textContent=fmt(at);if(!seeking)$("seek").value=at;
+  const i=findIdx(t);
+  if(i!==active||force){
+    if(active>=0&&els[active])els[active].classList.remove("on");
+    els.forEach((e,j)=>e.classList.toggle("past",j<i));
+    active=i;
+    if(i>=0){els[i].classList.add("on");if(Date.now()>userScrollUntil)center(els[i])}
+  }
+  if(i>=0){const ev=data.events[i],el=els[i];
+    if(ev.type==="it"){const rel=t-ev.t0;const ws=el.querySelectorAll(".w");
+      for(let k=0;k<ws.length;k++){const st=ev.words[k].t,nx=k+1<ev.words.length?ev.words[k+1].t:ev.t1-ev.t0;
+        ws[k].classList.toggle("sung",rel>=st);ws[k].classList.toggle("now",rel>=st&&rel<nx)}}
+    else if(ev.type==="turn"){const f=Math.min(1,(t-ev.t0)/(ev.t1-ev.t0));el.firstChild.style.width=(f*100)+"%"}}
+}
+function center(el){
+  const top=el.offsetTop-scroller.clientHeight*0.38+el.offsetHeight/2;
+  scroller.scrollTo({top,behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"});
+}
+scroller.addEventListener("wheel",userScrolled,{passive:true});
+scroller.addEventListener("touchmove",userScrolled,{passive:true});
+function userScrolled(){userScrollUntil=Date.now()+5000;$("live").classList.add("show");clearTimeout(userScrolled.t);userScrolled.t=setTimeout(()=>$("live").classList.remove("show"),5000)}
+$("liveBtn").onclick=()=>{userScrollUntil=0;$("live").classList.remove("show");if(active>=0)center(els[active])};
+
+let raf;function loop(){tick();raf=requestAnimationFrame(loop)}
+audio.addEventListener("play",()=>{$("playIcon").innerHTML='<path d="M6 5h4v14H6zm8 0h4v14h-4z"/>';$("play").setAttribute("aria-label","Pause");cancelAnimationFrame(raf);loop();posState()});
+audio.addEventListener("pause",()=>{$("playIcon").innerHTML='<path d="M8 5v14l11-7z"/>';$("play").setAttribute("aria-label","Play");cancelAnimationFrame(raf);tick();if(cur)store.set("pos"+cur.n,audio.currentTime);posState()});
+audio.addEventListener("seeked",()=>{tick(true);posState()});
+audio.addEventListener("error",()=>{if(audio.getAttribute("src"))$("meta").insertAdjacentHTML("afterbegin",'<p class="err">This audio file couldn\'t be played. Re-import it in Library.</p>')});
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"&&!audio.paused){tick(true)}});
+setInterval(()=>{if(cur&&!audio.paused)store.set("pos"+cur.n,audio.currentTime)},5000);
+
+$("play").onclick=()=>{if(!audio.getAttribute("src")){toast("No audio for this lesson yet");return}audio.paused?audio.play().catch(()=>{}):audio.pause()};
+$("back").onclick=()=>audio.currentTime=Math.max(0,audio.currentTime-5);
+$("fwd").onclick=()=>audio.currentTime=Math.min(audio.duration||0,audio.currentTime+10);
+function jumpIt(dir){if(!data)return;const E=data.events;let i=findIdx(audio.currentTime-OFF);
+  if(dir<0){if(i>=0&&E[i].type==="it"&&audio.currentTime-OFF-E[i].t0>0.8){audio.currentTime=Math.max(0,E[i].t0+OFF);return}i--;while(i>=0&&E[i].type!=="it")i--}
+  else{i++;while(i<E.length&&E[i].type!=="it")i++}
+  if(i>=0&&i<E.length)audio.currentTime=Math.max(0,E[i].t0+OFF+0.01)}
+$("prevIt").onclick=()=>jumpIt(-1);$("nextIt").onclick=()=>jumpIt(1);
+const sk=$("seek");
+sk.addEventListener("input",()=>{seeking=true;$("cur").textContent=fmt(sk.value)});
+sk.addEventListener("change",()=>{audio.currentTime=parseFloat(sk.value);seeking=false});
+$("veil").onchange=()=>{store.set("veil",$("veil").checked?"1":"0");if(data)els.forEach((e,i)=>{if(data.events[i].type==="it")e.classList.toggle("veil",$("veil").checked)})};
+
+/* Lock-screen and headphone controls */
+function setMedia(L){
+  if(!("mediaSession" in navigator))return;
+  try{navigator.mediaSession.metadata=new MediaMetadata({title:L.n+" · "+L.title,artist:"Italiano dal Vivo",artwork:[{src:"icon-512.png",sizes:"512x512",type:"image/png"}]})}catch(e){}
+  const h={play:()=>audio.play(),pause:()=>audio.pause(),seekbackward:()=>$("back").click(),seekforward:()=>$("fwd").click(),previoustrack:()=>jumpIt(-1),nexttrack:()=>jumpIt(1),
+    seekto:d=>{audio.currentTime=d.seekTime;tick(true)}};
+  for(const[k,f]of Object.entries(h)){try{navigator.mediaSession.setActionHandler(k,f)}catch(e){}}
+}
+function posState(){try{if(audio.duration&&isFinite(audio.duration))navigator.mediaSession.setPositionState({duration:audio.duration,position:Math.min(audio.currentTime,audio.duration),playbackRate:audio.playbackRate})}catch(e){}}
+
+/* ---------- Sentence bank (on this phone) ---------- */
+let bank=new Map();
+async function loadBank(){bank=new Map((await idb.all("bank")).map(c=>[c.id,c]))}
+const wrapW=t=>String(t||"").split(/\s+/).map(w=>`<span class="w">${esc(w)}</span>`).join(" ");
+function refreshStars(){
+  document.querySelectorAll(".star").forEach(b=>b.setAttribute("aria-pressed",bank.has(docId(b.dataset.sid))));
+  const due=[...bank.values()].filter(c=>(c.due||0)<=Date.now()).length;
+  $("dueN").textContent=due?String(due):"";
+}
+async function sentenceInfo(sid){
+  const lookIn=async n=>{const j=await getLesson(n);const S=j.sentences.find(x=>x.id===sid);
+    if(!S)return null;const ev=j.events.find(e=>e.type==="it"&&e.sid===sid&&e.who&&!e.review);
+    return {it:S.it,en:S.en,level:S.level||"",lesson:n,who:ev?ev.who:""}};
+  if(data&&cur&&data.sentences.some(x=>x.id===sid))return lookIn(cur.n);
+  const r=data&&(data.reviews||[]).find(x=>x.id===sid);
+  if(r&&r.from){try{const x=await lookIn(r.from);if(x)return x}catch(e){}}
+  for(const L of LESSONS){try{const x=await lookIn(L.n);if(x)return x}catch(e){}}
+  return null;
+}
+async function saveSentence(sid){
+  const id=docId(sid);
+  if(bank.has(id)){toast("Already in your bank");return}
+  let info;try{info=await sentenceInfo(sid)}catch(e){info=null}
+  if(!info){toast("Couldn't find that sentence");return}
+  const card={id,sid,it:info.it,en:info.en,who:info.who,lesson:info.lesson,level:info.level,savedAt:Date.now(),due:Date.now(),ivl:0,ease:2.5,reps:0,lapses:0};
+  bank.set(id,card);refreshStars();
+  try{await idb.put("bank",card);toast("Saved: "+info.it)}catch(e){bank.delete(id);refreshStars();toast("Couldn't save. Try again.")}
+}
+async function removeSentence(sid){
+  const id=docId(sid);const old=bank.get(id);
+  bank.delete(id);refreshStars();renderBank();
+  try{await idb.del("bank",id);toast("Removed from your bank")}catch(e){if(old)bank.set(id,old);refreshStars();renderBank();toast("Couldn't remove. Try again.")}
+}
+function toggleSave(sid){bank.has(docId(sid))?removeSentence(sid):saveSentence(sid)}
+$("saveLast").onclick=()=>{
+  if(!data)return;const E=data.events;let i=findIdx(audio.currentTime-OFF);
+  while(i>=0&&E[i].type!=="it")i--;
+  if(i<0){toast("Play the lesson first, then tap ★");return}
+  saveSentence(E[i].sid);
+};
+
+/* Scheduling (simplified SM-2), same as the Claude player */
+function startOfToday(){const d=new Date();d.setHours(0,0,0,0);return d.getTime()}
+function schedule(c,r){
+  let ivl=c.ivl||0,ease=c.ease||2.5,reps=c.reps||0,lapses=c.lapses||0;
+  if(r===0)return {ivl:0,ease:Math.max(1.3,ease-0.2),reps:0,lapses:lapses+(reps?1:0),due:Date.now()+60e3};
+  if(reps===0||ivl<1)ivl=r===3?4:1;
+  else ivl=r===1?Math.max(ivl+1,Math.round(ivl*1.2)):r===2?Math.max(ivl+1,Math.round(ivl*ease)):Math.max(ivl+2,Math.round(ivl*ease*1.3));
+  ease=r===1?Math.max(1.3,ease-0.15):r===3?ease+0.15:ease;
+  return {ivl,ease:Math.round(ease*100)/100,reps:reps+1,lapses,due:startOfToday()+ivl*DAY+4*36e5};
+}
+const ivlLabel=x=>x.ivl===0?"<1 min":x.ivl===1?"1 day":x.ivl<30?x.ivl+" days":Math.round(x.ivl/30)+" mo";
+function dueLabel(c){const d=(c.due||0)-Date.now();if(d<=0)return "due now";const days=Math.ceil(d/DAY);return days<=1?"due tomorrow":"due in "+days+" days"}
+
+const cardAudio=new Audio();cardAudio.preload="auto";let clipEnd=0,clipRaf=0,clipLesson=0;
+async function playClip(c){
+  try{
+    const j=await getLesson(c.lesson);
+    const ev=j.events.find(e=>e.type==="it"&&e.sid===c.sid&&e.who&&!e.review)||j.events.find(e=>e.type==="it"&&e.sid===c.sid);
+    if(!ev)return;
+    const src=await audioURL(c.lesson);
+    if(!src){toast("No audio for lesson "+c.lesson+" on this phone yet");return}
+    if(!audio.paused)audio.pause();
+    if(clipLesson!==c.lesson){cardAudio.src=src;clipLesson=c.lesson;
+      await new Promise((res,rej)=>{cardAudio.addEventListener("loadedmetadata",res,{once:true});cardAudio.addEventListener("error",rej,{once:true})})}
+    cardAudio.currentTime=ev.t0;clipEnd=ev.t1-0.2;await cardAudio.play();
+    cancelAnimationFrame(clipRaf);const stop=()=>{if(cardAudio.currentTime>=clipEnd||cardAudio.paused){cardAudio.pause();return}clipRaf=requestAnimationFrame(stop)};stop();
+  }catch(e){clipLesson=0;toast("That clip couldn't be played.")}
+}
+
+let mode=store.get("bankMode")||"mix",session=null;
+const MODES=[["listen","Listen → meaning"],["speak","English → say it"],["mix","Mix"]];
+function cardDir(c){return mode==="mix"?((c.reps||0)%2?"speak":"listen"):mode}
+function startSession(all){
+  const now=Date.now();
+  const q=[...bank.values()].filter(c=>all||(c.due||0)<=now).sort((a,b)=>(a.due||0)-(b.due||0));
+  session={q,i:0,shown:false,done:0};renderBank();
+}
+const PLAY_SVG='<svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>';
+function renderBank(){
+  const B=$("bank");
+  if(!document.querySelector(".app").classList.contains("bankmode"))return;
+  const cards=[...bank.values()];const now=Date.now();const due=cards.filter(c=>(c.due||0)<=now);
+  let h=`<div class="bank-head"><div class="bank-stats">${cards.length} saved · ${due.length} due now</div><div class="seg" role="group" aria-label="Card direction">${MODES.map(([k,l])=>`<button data-mode="${k}" aria-pressed="${mode===k}">${l}</button>`).join("")}</div></div>`;
+  if(session&&session.i<session.q.length){
+    const c=bank.get(docId(session.q[session.i].sid))||session.q[session.i];const dir=cardDir(c);
+    h+=`<div class="card"><div class="cmeta"><span>Lesson ${esc(c.lesson)}${c.level?" · "+esc(c.level):""}</span><span>${session.q.length-session.i} left</span></div>`;
+    if(!session.shown){
+      h+=dir==="listen"
+        ?`<div class="cfront">Listen. What does it mean? Repeat it out loud.</div><button class="bigplay" id="cPlay">${PLAY_SVG}Play the clip</button>`
+        :`<div class="cfront">${esc(c.en)}</div><div class="cen">Say it in Italian, then check.</div>`;
+      h+=`<button class="reveal" id="cShow">Show answer</button>`;
+    }else{
+      const opts=[0,1,2,3].map(r=>schedule(c,r));
+      h+=`${c.who?`<div class="cwho">${esc(c.who)}</div>`:""}<div class="cit">${wrapW(c.it)}</div><div class="cen">${esc(c.en)}</div>
+        <button class="bigplay" id="cPlay">${PLAY_SVG}Play again</button>
+        <div class="rate">${["Again","Hard","Good","Easy"].map((l,r)=>`<button class="${l.toLowerCase()}" data-r="${r}">${l}<small>${ivlLabel(opts[r])}</small></button>`).join("")}</div>`;
+    }
+    h+=`</div>`;
+  }else{
+    if(session&&session.q.length)h+=`<div class="card"><div class="cfront">Session done: ${session.done} card${session.done===1?"":"s"} reviewed.</div>${due.length?`<button class="reveal" id="sStart">Review the ${due.length} still due</button>`:""}<button class="reveal" id="sAll">Practise all ${cards.length} anyway</button></div>`;
+    else if(!cards.length)h+=`<p class="empty">Your bank is empty. While a lesson plays, tap <b>★</b> to keep the sentence you just heard, or tap the ★ next to any Italian line.</p>`;
+    else h+=`<div class="card"><div class="cfront">${due.length?`${due.length} sentence${due.length===1?"":"s"} to review.`:"Nothing due right now."}</div>${due.length?`<button class="bigplay" id="sStart">Start review</button>`:""}<button class="reveal" id="sAll">Practise all ${cards.length}</button></div>`;
+  }
+  if(cards.length){
+    const list=cards.sort((a,b)=>(a.due||0)-(b.due||0));
+    h+=`<ul class="blist"><h3>Saved sentences</h3>${list.map(c=>`<li class="bitem"><button class="ib" data-play="${esc(c.sid)}" aria-label="Play">${PLAY_SVG}</button><div><div class="t">${wrapW(c.it)}</div><div class="e">${esc(c.en)}</div><div class="d">Lesson ${esc(c.lesson)} · ${dueLabel(c)}</div></div><button class="ib" data-del="${esc(c.sid)}" aria-label="Remove from bank">✕</button></li>`).join("")}</ul>`;
+  }
+  B.innerHTML=h;
+  B.querySelectorAll("[data-mode]").forEach(b=>b.onclick=()=>{mode=b.dataset.mode;store.set("bankMode",mode);renderBank()});
+  const q=id=>B.querySelector("#"+id);
+  if(q("sStart"))q("sStart").onclick=()=>startSession(false);
+  if(q("sAll"))q("sAll").onclick=()=>startSession(true);
+  if(session&&session.i<session.q.length){
+    const c=session.q[session.i];
+    if(q("cPlay"))q("cPlay").onclick=()=>playClip(c);
+    if(q("cShow"))q("cShow").onclick=()=>{session.shown=true;renderBank();if(cardDir(c)==="speak")playClip(c)};
+    B.querySelectorAll("[data-r]").forEach(b=>b.onclick=()=>rate(+b.dataset.r));
+  }
+  B.querySelectorAll("[data-play]").forEach(b=>b.onclick=()=>{const c=bank.get(docId(b.dataset.play));if(c)playClip(c)});
+  B.querySelectorAll("[data-del]").forEach(b=>b.onclick=()=>removeSentence(b.dataset.del));
+}
+let rating=false;
+async function rate(r){
+  if(rating||!session)return;rating=true;
+  const c0=session.q[session.i];const id=docId(c0.sid);const c=bank.get(id)||c0;
+  const next={...c,...schedule(c,r),id,lastReview:Date.now()};
+  bank.set(id,next);
+  if(r===0)session.q.push(next);else session.done++;
+  session.i++;session.shown=false;cardAudio.pause();refreshStars();renderBank();
+  try{await idb.put("bank",next)}catch(e){toast("Couldn't save that rating.")}
+  rating=false;
+}
+
+/* ---------- Library: import, backup, install ---------- */
+let lastImport="",installEvt=null,importing=false;
+addEventListener("beforeinstallprompt",e=>{e.preventDefault();installEvt=e;if(tab==="lib")renderLib()});
+addEventListener("appinstalled",()=>{installEvt=null;toast("Installed");if(tab==="lib")renderLib()});
+const standalone=()=>matchMedia("(display-mode: standalone)").matches;
+const AUDIO_RE=/\.(mp3|m4a|mp4|aac|ogg|opus|wav)$/i;
+function matchLesson(name){
+  const base=name.replace(/^.*[\/\\]/,"").replace(/\.[^.]+$/,"").trim();
+  const m=base.match(/^(?:lesson|lezione|lez)?[\s_\-.]*0*(\d{1,3})(?!\d)/i);
+  if(m){const n=+m[1];if(n>0&&(!INDEX.length||INDEX.some(x=>x.n===n)))return n}
+  const norm=s=>String(s).toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/[^a-z0-9]+/g," ").trim();
+  const b=norm(base);const hit=INDEX.find(x=>x.title&&b.includes(norm(x.title)));
+  return hit?hit.n:0;
+}
+async function mergeBank(cards){
+  let n=0;const pairs=[];const t=x=>x.lastReview||x.savedAt||0;
+  for(const c0 of cards||[]){
+    if(!c0||!c0.sid||!c0.it)continue;
+    const id=docId(c0.sid);const c={...c0,id};const e=bank.get(id);
+    if(!e||t(c)>t(e)){bank.set(id,c);pairs.push([undefined,c]);n++}
+  }
+  if(pairs.length)await idb.putMany("bank",pairs);
+  return n;
+}
+async function importPack(j){
+  const pairs=[];let n=0;
+  if(Array.isArray(j.index))pairs.push(["index",j.index]);
+  if(j.glossary)pairs.push(["glossary",j.glossary]);
+  for(const [k,v] of Object.entries(j.lessons||{})){pairs.push(["lesson"+(+k),v]);n++}
+  await idb.putMany("kv",pairs);
+  lessonCache.clear();if(j.glossary)GLOSS=j.glossary;
+  const cards=Array.isArray(j.bank)&&j.bank.length?await mergeBank(j.bank):0;
+  return {lessons:n,cards};
+}
+async function importFiles(fileList){
+  const files=[...fileList];if(!files.length||importing)return;
+  importing=true;
+  const say=t=>{lastImport=t;const s=$("impStatus");if(s)s.textContent=t};
+  const jsons=files.filter(f=>/\.json$/i.test(f.name));
+  const auds=files.filter(f=>AUDIO_RE.test(f.name)||/^audio\//.test(f.type));
+  const others=files.filter(f=>!jsons.includes(f)&&!auds.includes(f));
+  const msg=[],skipped=others.map(f=>f.name);
+  try{
+    for(const f of jsons){
+      say("Reading "+f.name+"…");
+      let j;try{j=JSON.parse(await f.text())}catch(e){skipped.push(f.name+" (not readable)");continue}
+      if(j&&j.format==="idv-pack"){const r=await importPack(j);msg.push(`${r.lessons} lessons`+(r.cards?`, ${r.cards} bank cards`:""))}
+      else if(j&&(j.format==="idv-bank"||Array.isArray(j))){const c=await mergeBank(Array.isArray(j)?j:j.cards);msg.push(c+" bank cards")}
+      else skipped.push(f.name+" (not an Italiano dal Vivo file)");
+    }
+    await loadIndex();
+    let ok=0;
+    for(let i=0;i<auds.length;i++){
+      const f=auds[i];say(`Saving audio ${i+1} of ${auds.length}…`);
+      const n=matchLesson(f.name);
+      if(!n){skipped.push(f.name+" (no lesson number)");continue}
+      try{const blob=new Blob([await f.arrayBuffer()],{type:f.type||"audio/mpeg"});await idb.put("audio",blob,n);revokeAudio(n);if(clipLesson===n)clipLesson=0;ok++}
+      catch(e){skipped.push(f.name+(e&&e.name==="QuotaExceededError"?" (phone storage full)":" (couldn't save)"))}
+    }
+    if(auds.length)msg.push(ok+" audio files");
+    try{if(navigator.storage&&navigator.storage.persist)await navigator.storage.persist()}catch(e){}
+    await loadIndex();await loadBank();
+    say("Imported "+(msg.join(" · ")||"nothing")+"."+(skipped.length?" Skipped: "+skipped.join(", ")+".":""));
+  }catch(e){say("Import stopped: "+(e&&e.message||e))}
+  importing=false;
+  renderNav();refreshStars();renderLib();
+  if(LESSONS.length&&(!cur||!data||!audio.getAttribute("src"))){
+    const last=parseInt(store.get("lesson")||"0");
+    load(LESSONS.find(L=>L.n===(cur?cur.n:last))||LESSONS[0]);
+  }
+}
+$("pick").onchange=e=>{importFiles(e.target.files);e.target.value=""};
+$("pickDir").onchange=e=>{importFiles(e.target.files);e.target.value=""};
+function exportBank(){
+  const body=JSON.stringify({format:"idv-bank",version:1,exported:new Date().toISOString(),cards:[...bank.values()]});
+  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([body],{type:"application/json"}));
+  a.download="italiano-dal-vivo-bank-"+new Date().toISOString().slice(0,10)+".json";
+  document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},3000);
+  toast("Bank backup saved to Downloads");
+}
+async function renderLib(){
+  if(tab!=="lib")return;
+  const n=LESSONS.length,a=LESSONS.filter(L=>HAVE_AUDIO.has(L.n)).length;
+  const missing=LESSONS.filter(L=>!HAVE_AUDIO.has(L.n)).map(L=>L.n);
+  let used="",persisted=false;
+  try{const e=await navigator.storage.estimate();used=(e.usage<1e6?"Under 1":Math.round(e.usage/1e6))+" MB on this phone"}catch(e){}
+  try{persisted=await navigator.storage.persisted()}catch(e){}
+  const offline=!!(navigator.serviceWorker&&navigator.serviceWorker.controller);
+  const dirOK="webkitdirectory" in document.createElement("input");
+  const B=$("lib");
+  B.innerHTML=`
+  <div class="panel"><h2>On this phone</h2>
+    <div class="stat">${n} lessons · ${a} with audio · ${bank.size} saved sentences${used?"<br>"+used:""}</div>
+    ${missing.length&&n?`<p>No audio yet for: ${missing.join(", ")}.</p>`:""}
+    <p>${offline?'<span class="ok">✓ Works offline.</span>':"Open the app once more while online to finish offline setup."}${persisted?' <span class="ok">✓ Storage protected from automatic clean-up.</span>':""}</p>
+  </div>
+  <div class="panel"><h2>${n?"Add or update lessons":"Set up"}</h2>
+    <ol>
+      <li>In Claude, open the <b>Italiano dal Vivo</b> player and tap <b>⬇ Offline pack</b>. It saves <b>italiano-dal-vivo-pack.json</b> to Downloads.</li>
+      <li>Tap <b>Import files</b> and select the pack and the lesson mp3s (Music › Italiano dal Vivo). You can select them all at once, or import in several rounds.</li>
+    </ol>
+    <p>Audio is matched by the number at the start of each file name, like “12 - Funerale o festa.mp3”. Importing again replaces old copies; your bank is kept.</p>
+    <div class="btnrow"><button class="btn" id="impBtn">Import files</button>${dirOK?`<button class="btn alt" id="impDir">Import a folder</button>`:""}</div>
+    <div id="impStatus">${esc(lastImport)}</div>
+  </div>
+  <div class="panel"><h2>Back up your bank</h2>
+    <p>Saved sentences and review progress live only in this app. Export a backup now and then. To restore, import the backup file with <b>Import files</b>.</p>
+    <div class="btnrow"><button class="btn alt" id="expBtn"${bank.size?"":" disabled"}>Export bank</button></div>
+  </div>
+  <div class="panel"><h2>App</h2>
+    ${standalone()?'<p><span class="ok">✓ Installed.</span> Open it from your home screen.</p>'
+      :installEvt?'<div class="btnrow"><button class="btn" id="instBtn">Install app</button></div>'
+      :"<p>To install: Chrome menu <b>⋮</b> › <b>Add to home screen</b> › <b>Install</b>.</p>"}
+  </div>`;
+  $("impBtn").onclick=()=>$("pick").click();
+  if($("impDir"))$("impDir").onclick=()=>$("pickDir").click();
+  $("expBtn").onclick=exportBank;
+  if($("instBtn"))$("instBtn").onclick=async()=>{const e=installEvt;installEvt=null;try{await e.prompt()}catch(x){}renderLib()};
+  if(importing)$("impBtn").disabled=true;
+}
+
+/* ---------- Tabs ---------- */
+let tab="lessons";
+function setTab(t){
+  tab=t;const app=document.querySelector(".app");
+  app.classList.toggle("bankmode",t==="bank");app.classList.toggle("libmode",t==="lib");
+  [["tabL","lessons"],["tabB","bank"],["tabS","lib"]].forEach(([id,k])=>$(id).setAttribute("aria-selected",k===t));
+  store.set("tab",t);
+  if(t==="bank"){if(!audio.paused)audio.pause();renderBank()}else cardAudio.pause();
+  if(t==="lib")renderLib();
+  if(t==="lessons"&&active>=0&&els[active])center(els[active]);
+}
+$("tabL").onclick=()=>setTab("lessons");$("tabB").onclick=()=>setTab("bank");$("tabS").onclick=()=>setTab("lib");
+document.addEventListener("keydown",e=>{
+  if(tab==="bank"&&session&&session.i<session.q.length){
+    if(e.code==="Space"){e.preventDefault();if(!session.shown)$("cShow")?.click();else $("cPlay")?.click()}
+    else if(session.shown&&["Digit1","Digit2","Digit3","Digit4"].includes(e.code))rate(+e.code.slice(-1)-1);
+    return;
+  }
+  if(tab!=="lessons")return;
+  if(e.target.tagName==="INPUT"&&e.target.type!=="checkbox")return;
+  if(e.code==="Space"){e.preventDefault();$("play").click()}else if(e.code==="ArrowLeft")jumpIt(-1);else if(e.code==="ArrowRight")jumpIt(1);
+});
+
+/* ---------- Word glosses (tap on phone) ---------- */
+function lookupWord(tok){
+  if(!GLOSS)return [];
+  const clean=s=>s.toLowerCase().replace(/[’`]/g,"'").replace(/[“”"«»()…]/g,"").replace(/^[^a-zà-ÿ0-9']+|[^a-zà-ÿ0-9']+$/g,"").replace(/^'+|(?<!po)'+$/g,"");
+  const out=[];
+  for(const part of tok.split(/\s+/)){
+    const w=clean(part);if(!w||/^[\d.,-]+$/.test(w))continue;
+    if(GLOSS[w]){out.push([w,...GLOSS[w]]);continue}
+    const i=w.indexOf("'");
+    if(i>0&&i<w.length-1){const pre=w.slice(0,i+1),rest=w.slice(i+1);
+      if(GLOSS[pre])out.push([pre,...GLOSS[pre]]);if(GLOSS[rest])out.push([rest,...GLOSS[rest]]);
+      if(GLOSS[pre]||GLOSS[rest])continue}
+    out.push([w,"",""]);
+  }
+  return out;
+}
+const coarse=matchMedia("(hover: none)").matches;
+const pop=document.createElement("div");pop.id="gloss";pop.setAttribute("role","tooltip");document.body.appendChild(pop);
+let popFor=null,hoverT=0;
+function showGloss(el){
+  const g=lookupWord(el.textContent);if(!g.length)return hideGloss();
+  pop.innerHTML=g.map(([w,lem,en])=>`<div class="g"><b>${esc(w)}</b>${lem&&lem.toLowerCase()!==w?` <span class="lem">(${esc(lem)})</span>`:""}<div class="ge">${en?esc(en):"<i>no entry yet</i>"}</div></div>`).join("");
+  pop.classList.add("show");popFor=el;
+  const r=el.getBoundingClientRect(),pw=pop.offsetWidth,ph=pop.offsetHeight;
+  let x=Math.min(Math.max(8,r.left+r.width/2-pw/2),innerWidth-pw-8),y=r.top-ph-8;
+  if(y<8)y=r.bottom+8;
+  pop.style.left=x+"px";pop.style.top=y+"px";
+  document.querySelectorAll(".w.glossed").forEach(x=>x.classList.remove("glossed"));el.classList.add("glossed");
+}
+function hideGloss(){pop.classList.remove("show");popFor=null;document.querySelectorAll(".w.glossed").forEach(x=>x.classList.remove("glossed"))}
+function wireGloss(root){
+  root.addEventListener("mouseover",e=>{if(coarse)return;const w=e.target.closest(".w");clearTimeout(hoverT);if(w)hoverT=setTimeout(()=>showGloss(w),180)});
+  root.addEventListener("mouseout",e=>{if(coarse)return;const w=e.target.closest(".w");if(w){clearTimeout(hoverT);hideGloss()}});
+  root.addEventListener("click",e=>{const w=e.target.closest(".w");if(!w||!coarse)return;e.stopPropagation();e.preventDefault();popFor===w?hideGloss():showGloss(w)},true);
+}
+document.addEventListener("click",e=>{if(popFor&&!e.target.closest(".w")&&!e.target.closest("#gloss"))hideGloss()});
+addEventListener("scroll",()=>hideGloss(),true);
+wireGloss($("lines"));wireGloss($("bank"));
+
+$("veil").checked=store.get("veil")==="1";
+showOff();
+$("syncM").onclick=()=>{OFF=Math.round((OFF-0.1)*10)/10;store.set("syncOff",OFF);showOff();tick(true)};
+$("syncP").onclick=()=>{OFF=Math.round((OFF+0.1)*10)/10;store.set("syncOff",OFF);showOff();tick(true)};
+
+/* ---------- Start ---------- */
+(async()=>{
+  if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
+  try{await loadIndex();await loadBank();GLOSS=(await idb.get("kv","glossary"))||null}
+  catch(e){toast("This browser won't let the app store lessons.")}
+  renderNav();refreshStars();
+  if(!LESSONS.length){setTab("lib");return}
+  const last=parseInt(store.get("lesson")||"0");
+  await load(LESSONS.find(L=>L.n===last)||LESSONS[LESSONS.length-1]);
+  const t=store.get("tab");if(t==="bank"||t==="lib")setTab(t);
+})();
+</script>
+</body>
+</html>
